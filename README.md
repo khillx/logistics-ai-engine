@@ -11,7 +11,7 @@ A Python decision-support system combining semantic retrieval (RAG), ML-based ac
 | `app/ranking.py` | Random Forest classifier, feature importance |
 | `app/llm_reasoning.py` | Structured reasoning output with action-specific templates |
 | `app/schemas.py` | Pydantic request/response models |
-| `app/frontend.html` | Interactive browser UI (no backend required for demo) |
+| `app/frontend.html` | Interactive browser UI |
 
 ---
 
