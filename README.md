@@ -1,18 +1,6 @@
 # Logistics AI Engine
 
-A Python decision-support system combining **semantic retrieval (RAG)**, **ML-based action ranking**, and **structured natural-language reasoning** for logistics disruption scenarios.
-
----
-
-## Architecture
-
-```
-POST /recommend
-      │
-      ├─ retrieve_context()   → FAISS + SentenceTransformer (all-MiniLM-L6-v2)
-      ├─ rank_action()        → RandomForestClassifier trained on scenarios.csv
-      └─ generate_reasoning() → Template-based structured output
-```
+A Python decision-support system combining semantic retrieval (RAG), ML-based action ranking, and structured natural-language reasoning for logistics disruption scenarios.
 
 ### Components
 
@@ -27,8 +15,6 @@ POST /recommend
 
 ---
 
-## Getting Started
-
 ### 1. Install dependencies
 
 ```bash
@@ -41,14 +27,6 @@ pip install -r requirements.txt
 cd app
 uvicorn main:app --reload
 ```
-
-API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-
-### 3. Open the frontend
-
-Open `app/frontend.html` in your browser for an interactive demo UI (runs locally with built-in inference logic).
-
----
 
 ## API Reference
 
@@ -102,21 +80,6 @@ Policy documents indexed for semantic retrieval. Add or edit entries to expand t
 ### `data/scenarios.csv`
 Labeled training data for the classifier. Columns: `downtime_hours`, `distance_miles`, `spare_capacity`, `cost`, `best_action` (`reroute` | `wait`).
 
----
-
-## Extending the System
-
-**Add new actions:**
-1. Add labeled rows to `scenarios.csv` with a new `best_action` value.
-2. Add a reasoning template to `llm_reasoning.py` under `_REASONING_TEMPLATES`.
-
-**Swap the retrieval model:**
-Change the `SentenceTransformer` model name in `retrieval.py` — any model on HuggingFace Hub works.
-
-**Swap the classifier:**
-Replace `RandomForestClassifier` in `ranking.py` with any scikit-learn estimator that implements `predict` and `predict_proba`.
-
----
 
 ## Project Structure
 
