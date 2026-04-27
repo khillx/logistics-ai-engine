@@ -15,13 +15,13 @@ A Python decision-support system combining semantic retrieval (RAG), ML-based ac
 
 ---
 
-### 1. Install dependencies
+### Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Run the API
+### Run the API
 
 ```bash
 cd app
