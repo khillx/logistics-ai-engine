@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logistics AI Engine</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      font-size: 15px;
+      max-width: 640px;
+      margin: 60px auto;
+      padding: 0 24px;
+      color: #1a1a1a;
+      background: #fff;
+    }
+
+    h1 { font-size: 1.3rem; font-weight: 600; margin-bottom: 4px; }
+    p.sub { color: #666; font-size: 0.875rem; margin-bottom: 32px; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #444;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #d0d0d0;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+      box-sizing: border-box;
+    }
+
+    input:focus, textarea:focus { border-color: #555; }
+    textarea { resize: vertical; min-height: 72px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    button {
+      padding: 10px 20px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    button:hover { background: #333; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+
+    hr { border: none; border-top: 1px solid #e8e8e8; margin: 32px 0; }
+
+    #result { display: none; }
+
+    .action {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .action span {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+
+    .reroute span { background: #e6f4ea; color: #1e7e34; }
+    .wait span    { background: #fff3cd; color: #856404; }
+
+    .confidence {
+      font-size: 0.82rem;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #888;
+      margin-bottom: 8px;
+    }
+
+    .reasoning {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: #333;
+      margin-bottom: 24px;
+    }
+
+    .doc {
+      border: 1px solid #e8e8e8;
+      border-radius: 5px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    .error {
+      color: #c0392b;
+      font-size: 0.875rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Logistics AI Engine</h1>
+  <p class="sub">Enter a disruption scenario to get a routing recommendation.</p>
+
+  <div class="field">
+    <label>Scenario Description</label>
+    <textarea id="query" placeholder="e.g. Warehouse offline after power failure, need to assess rerouting options."></textarea>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Downtime (hours)</label>
+      <input type="number" id="downtime" value="6" min="0" />
+    </div>
+    <div class="field">
+      <label>Distance (miles)</label>
+      <input type="number" id="distance" value="120" min="0" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Spare Capacity (%)</label>
+      <input type="number" id="capacity" value="30" min="0" max="100" />
+    </div>
+    <div class="field">
+      <label>Est. Cost (USD)</label>
+      <input type="number" id="cost" value="5000" min="0" />
+    </div>
+  </div>
+
+  <button id="btn" onclick="submit()">Get Recommendation</button>
+  <div class="error" id="error"></div>
+
+  <div id="result">
+    <hr />
+    <div class="action" id="action-line"></div>
+    <div class="confidence" id="conf-line"></div>
+
+    <div class="section-label">Reasoning</div>
+    <div class="reasoning" id="reasoning"></div>
+
+    <div class="section-label">Supporting Policy</div>
+    <div id="docs"></div>
+  </div>
+
+  <script>
+    async function submit() {
+      const btn = document.getElementById('btn');
+      const errorEl = document.getElementById('error');
+      errorEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Running...';
+
+      const payload = {
+        query:          document.getElementById('query').value,
+        downtime_hours: parseInt(document.getElementById('downtime').value),
+        distance_miles: parseInt(document.getElementById('distance').value),
+        spare_capacity: parseInt(document.getElementById('capacity').value),
+        cost:           parseInt(document.getElementById('cost').value),
+      };
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/recommend', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error(`Server error: ${res.status}`);
+        const data = await res.json();
+        render(data);
+      } catch (e) {
+        errorEl.textContent = e.message.includes('fetch')
+          ? 'Could not reach the server. Make sure uvicorn is running on port 8000.'
+          : e.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Get Recommendation';
+      }
+    }
+
+    function render(data) {
+      const action = data.recommended_plan;
+      const pct = Math.round(data.ml_confidence * 100);
+
+      const actionLine = document.getElementById('action-line');
+      actionLine.className = 'action ' + action;
+      actionLine.innerHTML = `Recommended action: <span>${action.toUpperCase()}</span>`;
+
+      document.getElementById('conf-line').textContent = `Model confidence: ${pct}%`;
+      document.getElementById('reasoning').textContent = data.reasoning;
+
+      const docsEl = document.getElementById('docs');
+      docsEl.innerHTML = data.supporting_context
+        .map(c => `<div class="doc">${c}</div>`)
+        .join('');
+
+      document.getElementById('result').style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>

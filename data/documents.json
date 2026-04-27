@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "title": "Warehouse Downtime Policy",
+    "content": "If a warehouse is unavailable for more than 4 hours, reroute shipments to the nearest facility with at least 20% spare capacity."
+  },
+  {
+    "id": 2,
+    "title": "Cost Optimization Rule",
+    "content": "Preferred rerouting plans minimize both delay and transportation cost. Cost savings of more than 15% should be prioritized when capacity allows."
+  },
+  {
+    "id": 3,
+    "title": "Emergency Distribution Strategy",
+    "content": "For critical delays, prioritize high-demand regions and redistribute inventory proportionally. Notify regional managers when downtime exceeds 6 hours."
+  },
+  {
+    "id": 4,
+    "title": "Spare Capacity Thresholds",
+    "content": "A facility is considered viable for rerouting only if it has a minimum of 20% spare capacity. Facilities below this threshold should not receive additional volume unless no alternatives exist."
+  },
+  {
+    "id": 5,
+    "title": "Short Downtime Protocol",
+    "content": "If expected downtime is under 3 hours and distance to alternate is under 50 miles, a wait-and-monitor approach is preferred to avoid unnecessary rerouting costs."
+  }
+]
